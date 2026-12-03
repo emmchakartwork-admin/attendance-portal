@@ -1,2 +1,1793 @@
-https://script.google.com/macros/s/AKfycbzcWJbn6JXITlBXRge2tbnaw1VUvtnSeK8FnYWeeEQvqhIBGRzOea6tjs4l7erDS9uaag/exec
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Emmchak formulations Staff Monthly Attendance Portal</title>
 
+  <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'Inter', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            pharma: {
+              50: '#F0FDFA',
+              100: '#CCFBF1',
+              200: '#99F6E4',
+              600: '#0D9488',
+              700: '#0F766E',
+              800: '#115E59',
+              900: '#134E4A',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Subtle pharmaceutical clinical backdrop & custom scrollbar */
+    body {
+      background-color: #F8FAFC;
+      background-image:
+        radial-gradient(at 0% 0%, rgba(15, 118, 110, 0.06) 0px, transparent 50%),
+        radial-gradient(at 100% 0%, rgba(2, 132, 199, 0.05) 0px, transparent 50%);
+    }
+    .font-display {
+      font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+    }
+    /* Custom thin scrollbars for the monthly matrix */
+    .matrix-scroll::-webkit-scrollbar {
+      height: 8px;
+      width: 8px;
+    }
+    .matrix-scroll::-webkit-scrollbar-track {
+      background: #F1F5F9;
+      border-radius: 9999px;
+    }
+    .matrix-scroll::-webkit-scrollbar-thumb {
+      background: #CBD5E1;
+      border-radius: 9999px;
+    }
+    .matrix-scroll::-webkit-scrollbar-thumb:hover {
+      background: #94A3B8;
+    }
+    /* Sticky column shadows in monthly register */
+    .sticky-left-shadow {
+      box-shadow: 4px 0 8px -4px rgba(15, 23, 42, 0.08);
+    }
+    .sticky-right-shadow {
+      box-shadow: -4px 0 8px -4px rgba(15, 23, 42, 0.08);
+    }
+  </style>
+</head>
+<body class="text-slate-800 antialiased min-h-screen flex flex-col">
+
+  <!-- ==================== TOP NAVIGATION BAR ==================== -->
+  <header class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-slate-200/80 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-wrap items-center justify-between gap-3 py-3">
+        <!-- Brand Logo -->
+        <a href="#" class="flex items-center gap-3 group">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-pharma-700 to-teal-500 flex items-center justify-center shadow-md shadow-teal-700/20 group-hover:scale-105 transition-transform">
+            <!-- Custom SVG Pharma Cross & Molecule Icon -->
+            <svg class="w-6 h-6 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6V3z" fill="rgba(255,255,255,0.18)" />
+              <circle cx="12" cy="12" r="2" fill="currentColor" />
+            </svg>
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="font-display font-extrabold text-lg tracking-tight text-slate-900">Emmchak <span class="text-pharma-700">formulations Pvt. Ltd.,</span></span>
+              <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-pharma-50 text-pharma-700 border border-pharma-200">Office HR</span>
+            </div>
+            <p class="text-xs text-slate-500 leading-none mt-0.5">Office Attendance Portal</p>
+          </div>
+        </a>
+
+        <!-- Center/Right Controls: Analog Clock, Month-Year Selector, Status Badge, Actions -->
+        <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+          <!-- Live Analog Clock -->
+          <div class="flex items-center gap-2 bg-slate-100/90 border border-slate-200 rounded-xl px-2.5 py-1" title="Current Local Time">
+            <svg id="analogClockSvg" class="w-8 h-8 shrink-0 text-slate-800" viewBox="0 0 100 100" aria-label="Analog Clock">
+              <circle cx="50" cy="50" r="46" fill="#FFFFFF" stroke="#0F766E" stroke-width="4" />
+              <g id="analogClockTicks" stroke="#64748B" stroke-linecap="round"></g>
+              <line id="analogHourHand" x1="50" y1="50" x2="50" y2="27" stroke="#0F172A" stroke-width="4.5" stroke-linecap="round" />
+              <line id="analogMinuteHand" x1="50" y1="50" x2="50" y2="18" stroke="#0F766E" stroke-width="3" stroke-linecap="round" />
+              <line id="analogSecondHand" x1="50" y1="57" x2="50" y2="14" stroke="#E11D48" stroke-width="1.8" stroke-linecap="round" />
+              <circle cx="50" cy="50" r="4" fill="#0F766E" />
+            </svg>
+            <span id="analogDigitalTime" class="hidden xl:inline text-xs font-mono font-bold text-slate-700">--:--:--</span>
+          </div>
+
+          <!-- Month & Year Selector -->
+          <div class="flex items-center bg-slate-100/90 border border-slate-200 rounded-xl p-1">
+            <select id="monthSelect" aria-label="Select Month" class="bg-transparent text-sm font-semibold text-slate-700 px-2.5 py-1.5 rounded-lg focus:outline-none focus:bg-white cursor-pointer">
+              <option value="0">January</option>
+              <option value="1">February</option>
+              <option value="2">March</option>
+              <option value="3">April</option>
+              <option value="4">May</option>
+              <option value="5">June</option>
+              <option value="6">July</option>
+              <option value="7">August</option>
+              <option value="8">September</option>
+              <option value="9">October</option>
+              <option value="10">November</option>
+              <option value="11">December</option>
+            </select>
+            <select id="yearSelect" aria-label="Select Year" class="bg-transparent text-sm font-semibold text-slate-700 px-2 py-1.5 rounded-lg focus:outline-none focus:bg-white cursor-pointer border-l border-slate-200">
+              <option value="2025">2025</option>
+              <option value="2026">2026</option>
+              <option value="2027">2027</option>
+            </select>
+          </div>
+
+          <!-- Google Sheets Connection Status Badge -->
+          <button onclick="openSheetsModal()" id="navSyncBadge" class="inline-flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-semibold border transition-all cursor-pointer bg-amber-50 text-amber-800 border-amber-200 hover:bg-amber-100">
+            <span id="navSyncDot" class="w-2 h-2 rounded-full bg-amber-500"></span>
+            <span id="navSyncText">Local Mode</span>
+          </button>
+
+          <!-- Connect Google Sheet Button -->
+          <button onclick="openSheetsModal()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-pharma-700 hover:bg-pharma-800 text-white shadow-sm shadow-teal-700/20 transition-all cursor-pointer">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+              <polyline points="14 2 14 8 20 8"></polyline>
+              <line x1="8" y1="13" x2="16" y2="13"></line>
+              <line x1="8" y1="17" x2="16" y2="17"></line>
+            </svg>
+            <span class="hidden md:inline">Connect Google Sheet</span>
+            <span class="md:hidden">Sheets</span>
+          </button>
+
+          <!-- Export CSV Button -->
+          <button onclick="exportSummaryCSV()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 shadow-sm transition-all cursor-pointer" title="Export Monthly Summary CSV">
+            <svg class="w-4 h-4 text-slate-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="7 10 12 15 17 10"></polyline>
+              <line x1="12" y1="15" x2="12" y2="3"></line>
+            </svg>
+            <span class="hidden sm:inline">Export CSV</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN CONTENT ==================== -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-8">
+
+    <!-- ==================== CORPORATE HERO LANDING SECTION ==================== -->
+    <section class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-slate-900 via-pharma-900 to-teal-800 text-white shadow-xl shadow-slate-900/10">
+      <!-- Decorative clinical grid / radial glow -->
+      <div class="absolute inset-0 opacity-15 pointer-events-none" style="background-image: radial-gradient(#99F6E4 1px, transparent 1px); background-size: 24px 24px;"></div>
+      <div class="absolute -right-24 -top-24 w-80 h-80 rounded-full bg-teal-400/20 blur-3xl pointer-events-none"></div>
+
+      <div class="relative p-6 sm:p-8 lg:p-10 flex flex-col lg:flex-row lg:items-center justify-between gap-8">
+        <div class="max-w-2xl space-y-4">
+          <div class="inline-flex flex-wrap items-center gap-2">
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-white/10 border border-white/15 text-teal-100 backdrop-blur-sm">
+              <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+              Live Corporate Attendance System
+            </span>
+            <span id="heroTodayBadge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-slate-950/30 border border-white/10 text-slate-200">
+              Loading date...
+            </span>
+          </div>
+
+          <h1 class="font-display text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight leading-tight">
+            Emmchak forumulations Pvt. Ltd., <span class="text-teal-300">Monthly Attendance</span> & Google Sheets Database
+          </h1>
+
+          <p class="text-sm sm:text-base text-teal-80/85 leading-relaxed max-w-xl">
+            Streamlined daily attendance tracking, automated monthly totals for Present, Absent, Holiday, and Halfday records, and direct two-way synchronization with your Google Sheets database for all 6 corporate office staff.
+          </p>
+
+          <!-- Quick CTA Buttons -->
+          <div class="flex flex-wrap items-center gap-3 pt-2">
+            <button onclick="switchTab('daily', true)" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold bg-white text-pharma-900 hover:bg-teal-50 shadow-lg shadow-slate-950/20 transition-all cursor-pointer">
+              <svg class="w-4 h-4 text-pharma-700" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M9 11l3 3L22 4"></path>
+                <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
+              </svg>
+              Mark Daily Attendance
+            </button>
+            <button onclick="switchTab('monthly', true)" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold bg-white/10 hover:bg-white/20 text-white border border-white/20 backdrop-blur-sm transition-all cursor-pointer">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                <line x1="16" y1="2" x2="16" y2="6"></line>
+                <line x1="8" y1="2" x2="8" y2="6"></line>
+                <line x1="3" y1="10" x2="21" y2="10"></line>
+              </svg>
+              View Monthly Sheet
+            </button>
+            <button onclick="syncAllToGoogleSheet()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-100 border border-emerald-400/30 transition-all cursor-pointer">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="23 4 23 10 17 10"></polyline>
+                <polyline points="1 20 1 14 7 14"></polyline>
+                <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
+              </svg>
+              Sync to Google Sheets
+            </button>
+          </div>
+        </div>
+
+        <!-- Live Overview Banner Card -->
+        <div class="w-full lg:w-80 bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl p-5 space-y-4 shrink-0">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold uppercase tracking-wider text-teal-200">Active Period</span>
+            <span id="heroActiveMonth" class="text-sm font-bold text-white">Current Month</span>
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div class="bg-slate-950/30 rounded-xl p-3 border border-white/10">
+              <p class="text-[11px] text-teal-200/80 font-medium">Registered Staff</p>
+              <p class="font-display text-2xl font-extrabold text-white mt-0.5">06</p>
+            </div>
+            <div class="bg-slate-950/30 rounded-xl p-3 border border-white/10">
+              <p class="text-[11px] text-teal-200/80 font-medium">Days Recorded</p>
+              <p id="heroDaysRecorded" class="font-display text-2xl font-extrabold text-emerald-300 mt-0.5">0</p>
+            </div>
+          </div>
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between text-xs">
+              <span class="text-teal-100/90 font-medium">Office Attendance Rate</span>
+              <span id="heroAttendanceRateText" class="font-bold text-white">0%</span>
+            </div>
+            <div class="w-full h-2 rounded-full bg-slate-950/40 overflow-hidden">
+              <div id="heroAttendanceRateBar" class="h-full rounded-full bg-gradient-to-r from-emerald-400 to-teal-300 transition-all duration-500" style="width: 0%"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== EXECUTIVE SUMMARY KPI CARDS ==================== -->
+    <section aria-label="Executive Summary KPIs" class="space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 class="font-display text-lg font-bold text-slate-900">Executive Monthly Summary</h2>
+          <p class="text-xs text-slate-500">Aggregated attendance metrics across all 6 Emmchak Formulations staff for <span id="kpiMonthLabel" class="font-semibold text-slate-700">Current Month</span></p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button onclick="loadFromGoogleSheet(true)" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-teal-700 bg-teal-50 hover:bg-teal-100 border border-teal-200 transition-colors cursor-pointer">
+            Refresh from Sheet
+          </button>
+          <button onclick="loadSampleData(true)" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-pharma-700 bg-pharma-50 hover:bg-pharma-100 border border-pharma-200 transition-colors cursor-pointer">
+            Load Sample Data
+          </button>
+          <button onclick="openResetModal()" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200 transition-colors cursor-pointer">
+            Reset Month
+          </button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <!-- Total Present -->
+        <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm hover:shadow-md transition-shadow">
+          <div class="flex items-start justify-between">
+            <div>
+              <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Total Present</p>
+              <div class="flex items-baseline gap-2 mt-2">
+                <span id="kpiPresent" class="font-display text-3xl font-extrabold text-slate-900">0</span>
+                <span id="kpiPresentPct" class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">0%</span>
+              </div>
+              <p class="text-xs text-slate-400 mt-1">Full workday logs</p>
+            </div>
+            <div class="w-11 h-11 rounded-xl bg-emerald-50 border border-emerald-100 flex items-center justify-center text-emerald-600">
+              <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                <polyline points="22 4 12 14.01 9 11.01"></polyline>
+              </svg>
+            </div>
+          </div>
+        </div>
+
+        <!-- Total Absent -->
+        <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm hover:shadow-md transition-shadow">
+          <div class="flex items-start justify-between">
+            <div>
+              <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Total Absent</p>
+              <div class="flex items-baseline gap-2 mt-2">
+                <span id="kpiAbsent" class="font-display text-3xl font-extrabold text-slate-900">0</span>
+                <span class="text-xs font-medium text-rose-600">Days</span>
+              </div>
+              <p class="text-xs text-slate-400 mt-1">Unplanned / leave days</p>
+            </div>
+            <div class="w-11 h-11 rounded-xl bg-rose-50 border border-rose-100 flex items-center justify-center text-rose-600">
+              <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10"></circle>
+                <line x1="15" y1="9" x2="9" y2="15"></line>
+                <line x1="9" y1="9" x2="15" y2="15"></line>
+              </svg>
+            </div>
+          </div>
+        </div>
+
+        <!-- Total Holiday -->
+        <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm hover:shadow-md transition-shadow">
+          <div class="flex items-start justify-between">
+            <div>
+              <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Total Holiday</p>
+              <div class="flex items-baseline gap-2 mt-2">
+                <span id="kpiHoliday" class="font-display text-3xl font-extrabold text-slate-900">0</span>
+                <span class="text-xs font-medium text-sky-600">Entries</span>
+              </div>
+              <p class="text-xs text-slate-400 mt-1">Sundays & public holidays</p>
+            </div>
+            <div class="w-11 h-11 rounded-xl bg-sky-50 border border-sky-100 flex items-center justify-center text-sky-600">
+              <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="5"></circle>
+                <line x1="12" y1="1" x2="12" y2="3"></line>
+                <line x1="12" y1="21" x2="12" y2="23"></line>
+                <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+                <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+                <line x1="1" y1="12" x2="3" y2="12"></line>
+                <line x1="21" y1="12" x2="23" y2="12"></line>
+              </svg>
+            </div>
+          </div>
+        </div>
+
+        <!-- Total Halfday -->
+        <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm hover:shadow-md transition-shadow">
+          <div class="flex items-start justify-between">
+            <div>
+              <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Total Halfday</p>
+              <div class="flex items-baseline gap-2 mt-2">
+                <span id="kpiHalfday" class="font-display text-3xl font-extrabold text-slate-900">0</span>
+                <span class="text-xs font-medium text-amber-600">0.5x Credit</span>
+              </div>
+              <p class="text-xs text-slate-400 mt-1">Partial shift attendance</p>
+            </div>
+            <div class="w-11 h-11 rounded-xl bg-amber-50 border border-amber-100 flex items-center justify-center text-amber-600">
+              <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10"></circle>
+                <polyline points="12 6 12 12 16 14"></polyline>
+              </svg>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Overall Office Attendance Rate Visual Bar -->
+      <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-xl bg-pharma-50 text-pharma-700 flex items-center justify-center font-bold text-sm border border-pharma-200">%</div>
+          <div>
+            <h3 class="text-sm font-bold text-slate-900">Overall Office Attendance Rate</h3>
+            <p class="text-xs text-slate-500">Calculated as (Present + 0.5 × Halfday) / Working Days Logged</p>
+          </div>
+        </div>
+        <div class="flex-1 max-w-md w-full space-y-1.5">
+          <div class="flex justify-between text-xs font-semibold">
+            <span class="text-slate-600">Effective Attendance</span>
+            <span id="kpiRateLabel" class="text-pharma-700 font-bold">0%</span>
+          </div>
+          <div class="w-full h-3 rounded-full bg-slate-100 overflow-hidden border border-slate-200/70">
+            <div id="kpiRateBar" class="h-full rounded-full bg-gradient-to-r from-pharma-600 via-emerald-500 to-teal-400 transition-all duration-500" style="width: 0%"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== DUAL WORKSPACE TABS ==================== -->
+    <section id="workspaceSection" class="bg-white rounded-3xl border border-slate-200/90 shadow-sm overflow-hidden">
+      <!-- Tab Navigation Header -->
+      <div class="border-b border-slate-200 bg-slate-50/70 px-4 sm:px-6 pt-4 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-2" role="tablist">
+          <button id="tabBtnDaily" role="tab" aria-selected="true" onclick="switchTab('daily')" class="px-4 py-2.5 text-sm font-bold rounded-t-xl border-b-2 border-pharma-700 text-pharma-800 bg-white transition-all cursor-pointer">
+            Daily Attendance Entry
+          </button>
+          <button id="tabBtnMonthly" role="tab" aria-selected="false" onclick="switchTab('monthly')" class="px-4 py-2.5 text-sm font-semibold rounded-t-xl border-b-2 border-transparent text-slate-500 hover:text-slate-800 hover:bg-white/60 transition-all cursor-pointer">
+            Monthly Attendance Register & Totals
+          </button>
+        </div>
+
+        <!-- Legend -->
+        <div class="hidden md:flex items-center gap-3 pb-2 text-xs font-semibold">
+          <span class="inline-flex items-center gap-1 text-emerald-700"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span> P: Present</span>
+          <span class="inline-flex items-center gap-1 text-rose-700"><span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span> A: Absent</span>
+          <span class="inline-flex items-center gap-1 text-sky-700"><span class="w-2.5 h-2.5 rounded-full bg-sky-500"></span> H: Holiday</span>
+          <span class="inline-flex items-center gap-1 text-amber-700"><span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span> HD: Halfday</span>
+        </div>
+      </div>
+
+      <!-- ========== TAB A: DAILY ATTENDANCE ENTRY ========== -->
+      <div id="panelDaily" class="p-4 sm:p-6 space-y-6">
+        <!-- Toolbar: Date Picker & Quick Bulk Actions -->
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-slate-50 rounded-2xl p-4 border border-slate-200/80">
+          <div class="flex flex-wrap items-center gap-3">
+            <label for="dailyDateInput" class="text-xs font-bold uppercase tracking-wider text-slate-500">Entry Date:</label>
+            <input type="date" id="dailyDateInput" class="px-3.5 py-2 rounded-xl border border-slate-300 bg-white text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-pharma-600 focus:border-pharma-600" />
+            <span id="dailyDayNameBadge" class="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-semibold bg-white border border-slate-200 text-slate-600">
+              Today
+            </span>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <button onclick="bulkMarkDaily('P')" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 transition-colors cursor-pointer">
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+              Mark All Present
+            </button>
+            <button onclick="bulkMarkDaily('H')" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 transition-colors cursor-pointer">
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"></circle></svg>
+              Mark Day as Holiday
+            </button>
+          </div>
+        </div>
+
+        <!-- 6 Staff Interactive Entry Cards/Rows -->
+        <div id="dailyStaffList" class="grid grid-cols-1 gap-3">
+          <!-- Populated dynamically by JS -->
+        </div>
+
+        <!-- Save & Sync Footer Bar -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-4 border-t border-slate-200">
+          <p class="text-xs text-slate-500">
+            Entries are saved locally immediately and synced with your Google Sheet across browsers and systems.
+          </p>
+          <button onclick="saveDailyAttendance()" id="saveDailyBtn" class="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl text-sm font-bold bg-pharma-700 hover:bg-pharma-800 text-white shadow-md shadow-teal-700/20 transition-all cursor-pointer">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path>
+              <polyline points="17 21 17 13 7 13 7 21"></polyline>
+              <polyline points="7 3 7 8 15 8"></polyline>
+            </svg>
+            Save & Record to Google Sheet
+          </button>
+        </div>
+      </div>
+
+      <!-- ========== TAB B: MONTHLY ATTENDANCE REGISTER & TOTALS ========== -->
+      <div id="panelMonthly" class="hidden p-4 sm:p-6 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h3 class="font-display text-base font-bold text-slate-900">Full-Month Interactive Attendance Matrix</h3>
+            <p class="text-xs text-slate-500">Click any date cell to cycle status: <span class="font-semibold text-emerald-700">P</span> → <span class="font-semibold text-rose-700">A</span> → <span class="font-semibold text-sky-700">H</span> → <span class="font-semibold text-amber-700">HD</span> → Empty.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button onclick="markSundaysAsHoliday()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 transition-colors cursor-pointer">
+              Mark Sundays as Holiday
+            </button>
+            <button onclick="syncAllToGoogleSheet()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-pharma-700 hover:bg-pharma-800 text-white shadow-sm transition-colors cursor-pointer">
+              Sync Month to Sheet
+            </button>
+          </div>
+        </div>
+
+        <!-- Scrollable Matrix Table Container -->
+        <div class="matrix-scroll overflow-x-auto rounded-2xl border border-slate-200 bg-white">
+          <table class="w-full border-collapse text-xs" id="monthlyMatrixTable">
+            <!-- Populated dynamically by JS -->
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== INDIVIDUAL STAFF SUMMARY TABLE ==================== -->
+    <section class="bg-white rounded-3xl border border-slate-200/90 shadow-sm overflow-hidden">
+      <div class="px-5 sm:px-6 py-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="font-display text-lg font-bold text-slate-900">Individual Staff Monthly Summary</h2>
+          <p class="text-xs text-slate-500">Real-time breakdown per employee for <span id="staffSummaryMonthLabel" class="font-semibold text-slate-700">Current Month</span></p>
+        </div>
+        <button onclick="exportSummaryCSV()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition-colors cursor-pointer">
+          Download Summary CSV
+        </button>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="bg-slate-50/90 border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+              <th class="py-3.5 px-5">Employee</th>
+              <th class="py-3.5 px-4 text-center text-emerald-700">Total Present</th>
+              <th class="py-3.5 px-4 text-center text-rose-700">Total Absent</th>
+              <th class="py-3.5 px-4 text-center text-sky-700">Total Holiday</th>
+              <th class="py-3.5 px-4 text-center text-amber-700">Total Halfday</th>
+              <th class="py-3.5 px-4 text-center text-slate-700">Effective Days</th>
+              <th class="py-3.5 px-5 min-w-[180px]">Attendance Rate</th>
+            </tr>
+          </thead>
+          <tbody id="staffSummaryTbody" class="divide-y divide-slate-100 text-sm">
+            <!-- Populated dynamically by JS -->
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ==================== SYNC & ENTRY ACTIVITY LOG + EXPORTS ==================== -->
+    <section class="bg-white rounded-3xl border border-slate-200/90 shadow-sm overflow-hidden">
+      <div class="px-5 sm:px-6 py-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-xl bg-slate-100 flex items-center justify-center text-slate-600">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
+            </svg>
+          </div>
+          <div>
+            <h2 class="font-display text-base font-bold text-slate-900">Sync & Entry Activity Log</h2>
+            <p class="text-xs text-slate-500">Audit trail of saved daily attendance and Google Sheets database syncs</p>
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button onclick="exportDailyEntriesCSV()" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 transition-colors cursor-pointer">
+            Download Daily Entries CSV
+          </button>
+          <button onclick="exportSummaryCSV()" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-pharma-50 hover:bg-pharma-100 text-pharma-800 border border-pharma-200 transition-colors cursor-pointer">
+            Download Monthly Summary CSV
+          </button>
+        </div>
+      </div>
+
+      <div id="activityLogList" class="divide-y divide-slate-100 max-h-64 overflow-y-auto">
+        <!-- Populated dynamically by JS -->
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== FOOTER ==================== -->
+  <footer class="mt-auto border-t border-slate-200 bg-white py-5">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+      <p>© <span id="footerYear"></span> <span class="font-semibold text-slate-700">Emmchak Formulations Pvt. Ltd.</span> — Corporate Office HR Operations.</p>
+      <p>Two-way sync enabled for Google Sheets across browsers & devices.</p>
+    </div>
+  </footer>
+
+  <!-- ==================== GOOGLE SHEETS SETUP & SYNC MODAL ==================== -->
+  <div id="sheetsModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
+    <div class="bg-white rounded-3xl max-w-2xl w-full max-h-[90vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden">
+      <!-- Modal Header -->
+      <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50/80">
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+              <polyline points="14 2 14 8 20 8"></polyline>
+              <line x1="8" y1="13" x2="16" y2="13"></line>
+              <line x1="8" y1="17" x2="16" y2="17"></line>
+            </svg>
+          </div>
+          <div>
+            <h3 class="font-display text-base font-bold text-slate-900">Google Sheets Database Setup & Sync</h3>
+            <p class="text-xs text-slate-500">Connect your Google Sheet via Apps Script Web App URL (supports doGet & doPost)</p>
+          </div>
+        </div>
+        <button onclick="closeSheetsModal()" class="p-2 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-200/70 transition-colors cursor-pointer" aria-label="Close modal">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
+      </div>
+
+      <!-- Modal Body -->
+      <div class="p-6 overflow-y-auto space-y-6">
+        <!-- URL Input -->
+        <div class="space-y-2">
+          <label for="sheetsUrlInput" class="block text-xs font-bold uppercase tracking-wider text-slate-600">Google Apps Script Web App URL</label>
+          <div class="flex flex-col sm:flex-row gap-2">
+            <input type="url" id="sheetsUrlInput" placeholder="https://script.google.com/macros/s/AKfycb.../exec" class="flex-1 px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-pharma-600 focus:border-pharma-600" />
+            <button onclick="saveSheetsUrl()" class="px-4 py-2.5 rounded-xl text-sm font-bold bg-pharma-700 hover:bg-pharma-800 text-white transition-colors cursor-pointer shrink-0">
+              Save URL
+            </button>
+          </div>
+          <p class="text-xs text-slate-500">Tip: Paste the URL directly into <code>DEFAULT_SHEETS_URL</code> in the HTML code so every browser/system uses it automatically without re-entering.</p>
+        </div>
+
+        <!-- Sync Action Box -->
+        <div class="bg-pharma-50/70 border border-pharma-200 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h4 class="text-sm font-bold text-pharma-900">Full Monthly Synchronization</h4>
+            <p class="text-xs text-pharma-700">Push all recorded daily entries & monthly totals for the selected month.</p>
+          </div>
+          <button onclick="syncAllToGoogleSheet()" class="px-4 py-2.5 rounded-xl text-xs font-bold bg-pharma-700 hover:bg-pharma-800 text-white shadow-sm transition-colors cursor-pointer shrink-0">
+            Sync All Monthly Data to Google Sheet
+          </button>
+        </div>
+
+        <!-- 4-Step Instructions -->
+        <div class="space-y-3">
+          <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500">4-Step Google Sheets Setup Guide</h4>
+          <ol class="space-y-2 text-xs text-slate-600 list-decimal list-inside bg-slate-50 p-4 rounded-2xl border border-slate-200">
+            <li>Create a new <strong>Google Sheet</strong> (e.g., <em>Emmchak Formulations Attendance</em>) and open <strong>Extensions → Apps Script</strong>.</li>
+            <li>Delete any existing code, paste the ready-to-use script below (includes both <code>doGet</code> and <code>doPost</code>), and click <strong>Save</strong>.</li>
+            <li>Click <strong>Deploy → New deployment</strong> (or <strong>Manage deployments → Edit → New version</strong>). Set <em>Execute as</em> to <strong>Me</strong> and <em>Who has access</em> to <strong>Anyone</strong>, then click <strong>Deploy</strong>.</li>
+            <li>Copy the generated <strong>Web App URL</strong>, paste it in the box above (and into <code>DEFAULT_SHEETS_URL</code> in the HTML file), and click <strong>Save URL</strong>.</li>
+          </ol>
+        </div>
+
+        <!-- Copyable Apps Script Code -->
+        <div class="space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Google Apps Script (doGet & doPost)</span>
+            <button onclick="copyAppsScript()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-900 hover:bg-slate-800 text-white transition-colors cursor-pointer">
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+              Copy Google Apps Script Code
+            </button>
+          </div>
+          <pre id="appsScriptCode" class="bg-slate-900 text-teal-200 text-[11px] leading-relaxed p-4 rounded-2xl overflow-x-auto max-h-56 font-mono"></pre>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== CUSTOM CONFIRM RESET MODAL ==================== -->
+  <div id="resetModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 space-y-4">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center shrink-0">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+        </div>
+        <div>
+          <h3 class="font-display text-base font-bold text-slate-900">Reset Month Attendance?</h3>
+          <p class="text-xs text-slate-500">This will clear all locally saved records for <span id="resetMonthName" class="font-bold text-slate-700"></span>.</p>
+        </div>
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button onclick="closeResetModal()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 cursor-pointer">Cancel</button>
+        <button onclick="confirmResetMonth()" class="px-4 py-2 rounded-xl text-xs font-bold bg-rose-600 hover:bg-rose-700 text-white cursor-pointer">Yes, Clear Month</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== TOAST NOTIFICATION CONTAINER ==================== -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none"></div>
+
+  <!-- ==================== APPLICATION JAVASCRIPT ==================== -->
+  <script>
+    /**
+     * Replace this constant with your deployed Google Apps Script Web App URL
+     * so every browser and device connects automatically.
+     */
+    const DEFAULT_SHEETS_URL = 'https://script.google.com/macros/s/AKfycbzcWJbn6JXITlBXRge2tbnaw1VUvtnSeK8FnYWeeEQvqhIBGRzOea6tjs4l7erDS9uaag/exec';
+
+    /**
+     * Staff Roster
+     */
+    const STAFF_ROSTER = [
+      { id: 'EMP2601', name: 'DHARMENDRA', initials: 'DH', color: 'bg-teal-100 text-teal-800 border-teal-200' },
+      { id: 'EMP2602', name: 'AARON',      initials: 'AA', color: 'bg-sky-100 text-sky-800 border-sky-200' },
+      { id: 'EMP2604', name: 'TAMIZH',     initials: 'TA', color: 'bg-indigo-100 text-indigo-800 border-indigo-200' },
+      { id: 'EMP2605', name: 'ARAVINDH',   initials: 'AR', color: 'bg-emerald-100 text-emerald-800 border-emerald-200' },
+      { id: 'EMP2606', name: 'PAVITHRA',   initials: 'PA', color: 'bg-amber-100 text-amber-800 border-amber-200' },
+      { id: 'EMP2608', name: 'PRAVEEN',    initials: 'PR', color: 'bg-rose-100 text-rose-800 border-rose-200' }
+    ];
+
+    const MONTH_NAMES = [
+      'January', 'February', 'March', 'April', 'May', 'June',
+      'July', 'August', 'September', 'October', 'November', 'December'
+    ];
+
+    const STATUS_META = {
+      P:  { label: 'Present', short: 'P',  pillActive: 'bg-emerald-600 text-white border-emerald-600 shadow-sm', cell: 'bg-emerald-100 text-emerald-800 border-emerald-300 font-bold' },
+      A:  { label: 'Absent',  short: 'A',  pillActive: 'bg-rose-600 text-white border-rose-600 shadow-sm',       cell: 'bg-rose-100 text-rose-800 border-rose-300 font-bold' },
+      H:  { label: 'Holiday', short: 'H',  pillActive: 'bg-sky-600 text-white border-sky-600 shadow-sm',         cell: 'bg-sky-100 text-sky-800 border-sky-300 font-bold' },
+      HD: { label: 'Halfday', short: 'HD', pillActive: 'bg-amber-500 text-white border-amber-500 shadow-sm',     cell: 'bg-amber-100 text-amber-800 border-amber-300 font-bold' }
+    };
+
+    const CYCLE_ORDER = ['', 'P', 'A', 'H', 'HD'];
+
+    // LocalStorage Keys
+    const STORAGE_KEYS = {
+      DATA: 'emmchak_attendance_v1',
+      URL: 'emmchak_sheets_url_v1',
+      LOGS: 'emmchak_activity_logs_v1',
+      INITIALIZED: 'emmchak_init_v1'
+    };
+
+    // Dynamic Current Date Helpers
+    function getTodayDate() {
+      return new Date();
+    }
+
+    function getTodayIsoString() {
+      const now = getTodayDate();
+      return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+    }
+
+    function ensureYearOptionExists(year) {
+      const yearSel = document.getElementById('yearSelect');
+      if (!yearSel) return;
+      const exists = Array.from(yearSel.options).some(opt => parseInt(opt.value, 10) === year);
+      if (!exists) {
+        const opt = document.createElement('option');
+        opt.value = String(year);
+        opt.textContent = String(year);
+        yearSel.appendChild(opt);
+      }
+    }
+
+    // ==================== ANALOG CLOCK ====================
+    function initAnalogClockFace() {
+      const ticksGroup = document.getElementById('analogClockTicks');
+      if (!ticksGroup || ticksGroup.childElementCount > 0) return;
+      for (let i = 0; i < 60; i++) {
+        const angle = (i * 6) * Math.PI / 180;
+        const isHour = i % 5 === 0;
+        const rOuter = 42;
+        const rInner = isHour ? 35 : 39;
+        const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+        line.setAttribute('x1', (50 + rInner * Math.sin(angle)).toFixed(2));
+        line.setAttribute('y1', (50 - rInner * Math.cos(angle)).toFixed(2));
+        line.setAttribute('x2', (50 + rOuter * Math.sin(angle)).toFixed(2));
+        line.setAttribute('y2', (50 - rOuter * Math.cos(angle)).toFixed(2));
+        line.setAttribute('stroke-width', isHour ? '2.5' : '1.2');
+        ticksGroup.appendChild(line);
+      }
+    }
+
+    function rotateHand(elId, angleDeg) {
+      const el = document.getElementById(elId);
+      if (el) {
+        el.setAttribute('transform', `rotate(${angleDeg.toFixed(2)} 50 50)`);
+      }
+    }
+
+    function updateAnalogClock() {
+      const now = new Date();
+      const seconds = now.getSeconds() + now.getMilliseconds() / 1000;
+      const minutes = now.getMinutes() + seconds / 60;
+      const hours = (now.getHours() % 12) + minutes / 60;
+
+      rotateHand('analogSecondHand', seconds * 6);
+      rotateHand('analogMinuteHand', minutes * 6);
+      rotateHand('analogHourHand', hours * 30);
+
+      const digitalEl = document.getElementById('analogDigitalTime');
+      if (digitalEl) {
+        digitalEl.textContent = now.toLocaleTimeString([], {
+          hour: '2-digit',
+          minute: '2-digit',
+          second: '2-digit'
+        });
+      }
+    }
+
+    function startAnalogClock() {
+      initAnalogClockFace();
+      updateAnalogClock();
+      setInterval(updateAnalogClock, 200);
+    }
+
+    const initialToday = getTodayDate();
+
+    // Application State (initialized dynamically to today's date)
+    let state = {
+      year: initialToday.getFullYear(),
+      month: initialToday.getMonth(),
+      selectedDate: getTodayIsoString(),
+      activeTab: 'daily',
+      attendance: {},
+      sheetsUrl: DEFAULT_SHEETS_URL.startsWith('http') ? DEFAULT_SHEETS_URL : '',
+      logs: []
+    };
+
+    // Google Apps Script Template (supports both doGet and doPost)
+    const APPS_SCRIPT_TEMPLATE = `function doGet(e) {
+  try {
+    var ss = SpreadsheetApp.getActiveSpreadsheet();
+    var entrySheet = ss.getSheetByName('Attendance_Entries');
+    var records = [];
+
+    if (entrySheet && entrySheet.getLastRow() > 1) {
+      var rows = entrySheet.getDataRange().getValues();
+      for (var i = 1; i < rows.length; i++) {
+        var dateVal = rows[i][0];
+        if (dateVal instanceof Date) {
+          dateVal = Utilities.formatDate(dateVal, Session.getScriptTimeZone(), 'yyyy-MM-dd');
+        }
+        records.push({
+          date: String(dateVal),
+          employeeId: String(rows[i][1]),
+          employeeName: String(rows[i][2]),
+          status: String(rows[i][3]),
+          remarks: String(rows[i][4] || '')
+        });
+      }
+    }
+
+    return ContentService.createTextOutput(JSON.stringify({ status: 'success', records: records }))
+      .setMimeType(ContentService.MimeType.JSON);
+  } catch (err) {
+    return ContentService.createTextOutput(JSON.stringify({ status: 'error', message: err.toString() }))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
+}
+
+function doPost(e) {
+  try {
+    var data = JSON.parse(e.postData.contents);
+    var ss = SpreadsheetApp.getActiveSpreadsheet();
+
+    // 1. Upsert Daily Attendance Entries by Date + Employee ID
+    var entrySheet = ss.getSheetByName('Attendance_Entries') || ss.insertSheet('Attendance_Entries');
+    if (entrySheet.getLastRow() === 0) {
+      entrySheet.appendRow(['Date', 'Employee ID', 'Employee Name', 'Status', 'Remarks', 'Timestamp']);
+    }
+
+    if (data.entries && data.entries.length > 0) {
+      var existingEntries = entrySheet.getDataRange().getValues();
+      data.entries.forEach(function(row) {
+        var foundRow = -1;
+        for (var i = 1; i < existingEntries.length; i++) {
+          var existingDate = existingEntries[i][0];
+          if (existingDate instanceof Date) {
+            existingDate = Utilities.formatDate(existingDate, Session.getScriptTimeZone(), 'yyyy-MM-dd');
+          }
+          if (String(existingDate) === String(row.date) && String(existingEntries[i][1]) === String(row.employeeId)) {
+            foundRow = i + 1;
+            break;
+          }
+        }
+        var rowValues = [
+          row.date,
+          row.employeeId,
+          row.employeeName,
+          row.status,
+          row.remarks || '',
+          row.timestamp || new Date().toISOString()
+        ];
+        if (foundRow > 0) {
+          entrySheet.getRange(foundRow, 1, 1, rowValues.length).setValues([rowValues]);
+        } else {
+          entrySheet.appendRow(rowValues);
+        }
+      });
+    }
+
+    // 2. Update Monthly Summary Totals
+    var summarySheet = ss.getSheetByName('Monthly_Summary') || ss.insertSheet('Monthly_Summary');
+    if (summarySheet.getLastRow() === 0) {
+      summarySheet.appendRow(['Month', 'Employee ID', 'Employee Name', 'Total Present', 'Total Absent', 'Total Holiday', 'Total Halfday', 'Last Synced']);
+    }
+    if (data.summary && data.summary.length > 0) {
+      var existing = summarySheet.getDataRange().getValues();
+      data.summary.forEach(function(item) {
+        var foundRow = -1;
+        for (var i = 1; i < existing.length; i++) {
+          if (existing[i][0] === item.month && existing[i][1] === item.employeeId) {
+            foundRow = i + 1;
+            break;
+          }
+        }
+        var rowValues = [
+          item.month,
+          item.employeeId,
+          item.employeeName,
+          item.totalPresent,
+          item.totalAbsent,
+          item.totalHoliday,
+          item.totalHalfday,
+          new Date().toISOString()
+        ];
+        if (foundRow > 0) {
+          summarySheet.getRange(foundRow, 1, 1, rowValues.length).setValues([rowValues]);
+        } else {
+          summarySheet.appendRow(rowValues);
+        }
+      });
+    }
+
+    return ContentService.createTextOutput(JSON.stringify({ status: 'success' }))
+      .setMimeType(ContentService.MimeType.JSON);
+  } catch (err) {
+    return ContentService.createTextOutput(JSON.stringify({ status: 'error', message: err.toString() }))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
+}`;
+
+    // ==================== INITIALIZATION ====================
+    async function initApp() {
+      const now = getTodayDate();
+      document.getElementById('heroTodayBadge').textContent = now.toLocaleDateString('en-US', {
+        weekday: 'long', month: 'short', day: 'numeric', year: 'numeric'
+      });
+      document.getElementById('footerYear').textContent = now.getFullYear();
+      startAnalogClock();
+
+      try {
+        const savedData = localStorage.getItem(STORAGE_KEYS.DATA);
+        const savedUrl = localStorage.getItem(STORAGE_KEYS.URL);
+        const savedLogs = localStorage.getItem(STORAGE_KEYS.LOGS);
+        const isInit = localStorage.getItem(STORAGE_KEYS.INITIALIZED);
+
+        if (savedData) state.attendance = JSON.parse(savedData);
+        if (savedUrl && savedUrl.startsWith('http')) {
+          state.sheetsUrl = savedUrl;
+        } else if (DEFAULT_SHEETS_URL.startsWith('http')) {
+          state.sheetsUrl = DEFAULT_SHEETS_URL;
+        }
+        if (savedLogs) state.logs = JSON.parse(savedLogs);
+
+        if (!isInit) {
+          loadSampleData(false);
+          localStorage.setItem(STORAGE_KEYS.INITIALIZED, 'true');
+        }
+      } catch (err) {
+        console.error('Failed to load local state:', err);
+      }
+
+      document.getElementById('appsScriptCode').textContent = APPS_SCRIPT_TEMPLATE;
+
+      ensureYearOptionExists(state.year);
+      const monthSel = document.getElementById('monthSelect');
+      const yearSel = document.getElementById('yearSelect');
+      monthSel.value = String(state.month);
+      yearSel.value = String(state.year);
+
+      monthSel.addEventListener('change', handleMonthYearChange);
+      yearSel.addEventListener('change', handleMonthYearChange);
+
+      const dateInput = document.getElementById('dailyDateInput');
+      dateInput.value = state.selectedDate;
+      dateInput.addEventListener('change', (e) => {
+        if (e.target.value) {
+          state.selectedDate = e.target.value;
+          const [y, m] = state.selectedDate.split('-').map(Number);
+          if (y !== state.year || (m - 1) !== state.month) {
+            state.year = y;
+            state.month = m - 1;
+            ensureYearOptionExists(state.year);
+            monthSel.value = String(state.month);
+            yearSel.value = String(state.year);
+          }
+          renderAll();
+        }
+      });
+
+      renderAll();
+
+      // Pull latest records from Google Sheets so other browsers/systems stay up to date
+      if (state.sheetsUrl && state.sheetsUrl.startsWith('http')) {
+        await loadFromGoogleSheet(false);
+      }
+    }
+
+    // ==================== HELPER UTILITIES ====================
+    function getMonthKey(year = state.year, month = state.month) {
+      return `${year}-${String(month + 1).padStart(2, '0')}`;
+    }
+
+    function getMonthLabel(year = state.year, month = state.month) {
+      return `${MONTH_NAMES[month]} ${year}`;
+    }
+
+    function getDaysInMonth(year = state.year, month = state.month) {
+      return new Date(year, month + 1, 0).getDate();
+    }
+
+    function formatDateStr(year, month, day) {
+      return `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+    }
+
+    function getDayName(dateStr) {
+      const [y, m, d] = dateStr.split('-').map(Number);
+      const dt = new Date(y, m - 1, d);
+      return dt.toLocaleDateString('en-US', { weekday: 'long' });
+    }
+
+    function normalizeStatusCode(rawStatus) {
+      if (!rawStatus) return '';
+      const val = String(rawStatus).trim().toUpperCase();
+      if (STATUS_META[val]) return val;
+      if (val === 'PRESENT') return 'P';
+      if (val === 'ABSENT') return 'A';
+      if (val === 'HOLIDAY') return 'H';
+      if (val === 'HALFDAY' || val === 'HALF DAY') return 'HD';
+      return '';
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEYS.DATA, JSON.stringify(state.attendance));
+        localStorage.setItem(STORAGE_KEYS.LOGS, JSON.stringify(state.logs.slice(0, 40)));
+      } catch (err) {
+        console.error('Error saving to localStorage:', err);
+      }
+    }
+
+    function addLog(action, details, status = 'Saved') {
+      const now = new Date();
+      const timeStr = now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      const dateStr = now.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+      state.logs.unshift({
+        id: Date.now() + Math.random(),
+        timestamp: `${dateStr}, ${timeStr}`,
+        action,
+        details,
+        status
+      });
+      if (state.logs.length > 40) state.logs.pop();
+      saveState();
+      renderActivityLog();
+    }
+
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toastContainer');
+      const toast = document.createElement('div');
+      const styles = {
+        success: 'bg-slate-900 text-white border-emerald-500',
+        info: 'bg-slate-900 text-white border-sky-500',
+        warning: 'bg-amber-900 text-white border-amber-400',
+        error: 'bg-rose-900 text-white border-rose-400'
+      };
+      toast.className = `pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-2xl shadow-xl border-l-4 text-xs font-semibold transition-all duration-300 translate-y-2 opacity-0 ${styles[type] || styles.success}`;
+      toast.innerHTML = `<span class="flex-1">${message}</span>`;
+      container.appendChild(toast);
+
+      requestAnimationFrame(() => {
+        toast.classList.remove('translate-y-2', 'opacity-0');
+      });
+
+      setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-2');
+        setTimeout(() => toast.remove(), 300);
+      }, 3200);
+    }
+
+    // ==================== DATA CALCULATIONS ====================
+    function calculateMonthlyStats() {
+      const mKey = getMonthKey();
+      const monthData = state.attendance[mKey] || {};
+      const perEmployee = {};
+
+      STAFF_ROSTER.forEach(emp => {
+        perEmployee[emp.id] = { P: 0, A: 0, H: 0, HD: 0, effective: 0, rate: 0 };
+      });
+
+      let totalP = 0, totalA = 0, totalH = 0, totalHD = 0;
+      const recordedDates = new Set();
+
+      Object.keys(monthData).forEach(dateStr => {
+        const dayRecord = monthData[dateStr];
+        let hasAny = false;
+        STAFF_ROSTER.forEach(emp => {
+          const entry = dayRecord[emp.id];
+          if (entry && entry.status && STATUS_META[entry.status]) {
+            hasAny = true;
+            const s = entry.status;
+            perEmployee[emp.id][s]++;
+            if (s === 'P') totalP++;
+            if (s === 'A') totalA++;
+            if (s === 'H') totalH++;
+            if (s === 'HD') totalHD++;
+          }
+        });
+        if (hasAny) recordedDates.add(dateStr);
+      });
+
+      STAFF_ROSTER.forEach(emp => {
+        const st = perEmployee[emp.id];
+        st.effective = st.P + (st.HD * 0.5);
+        const workingLogged = st.P + st.A + st.HD;
+        st.rate = workingLogged > 0 ? Math.round((st.effective / workingLogged) * 100) : 0;
+      });
+
+      const totalWorkingLogged = totalP + totalA + totalHD;
+      const overallEffective = totalP + (totalHD * 0.5);
+      const overallRate = totalWorkingLogged > 0 ? Math.round((overallEffective / totalWorkingLogged) * 100) : 0;
+      const presentPct = totalWorkingLogged > 0 ? Math.round((totalP / totalWorkingLogged) * 100) : 0;
+
+      return {
+        perEmployee,
+        totals: { P: totalP, A: totalA, H: totalH, HD: totalHD, effective: overallEffective },
+        daysRecorded: recordedDates.size,
+        overallRate,
+        presentPct
+      };
+    }
+
+    // ==================== RENDER FUNCTIONS ====================
+    function renderAll() {
+      const mLabel = getMonthLabel();
+      document.getElementById('heroActiveMonth').textContent = mLabel;
+      document.getElementById('kpiMonthLabel').textContent = mLabel;
+      document.getElementById('staffSummaryMonthLabel').textContent = mLabel;
+
+      const daysInMonth = getDaysInMonth();
+      const minDate = formatDateStr(state.year, state.month, 1);
+      const maxDate = formatDateStr(state.year, state.month, daysInMonth);
+      const dateInput = document.getElementById('dailyDateInput');
+      dateInput.min = minDate;
+      dateInput.max = maxDate;
+      if (state.selectedDate < minDate || state.selectedDate > maxDate) {
+        state.selectedDate = maxDate;
+      }
+      dateInput.value = state.selectedDate;
+      document.getElementById('dailyDayNameBadge').textContent = getDayName(state.selectedDate);
+
+      updateSyncBadge();
+      const stats = calculateMonthlyStats();
+      renderKPIs(stats);
+      renderDailyEntry();
+      renderMonthlyMatrix(stats);
+      renderStaffSummaryTable(stats);
+      renderActivityLog();
+    }
+
+    function updateSyncBadge() {
+      const badge = document.getElementById('navSyncBadge');
+      const dot = document.getElementById('navSyncDot');
+      const text = document.getElementById('navSyncText');
+      if (state.sheetsUrl && state.sheetsUrl.startsWith('http')) {
+        badge.className = 'inline-flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-semibold border transition-all cursor-pointer bg-emerald-50 text-emerald-800 border-emerald-200 hover:bg-emerald-100';
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-500 animate-pulse';
+        text.textContent = 'Sheets Connected';
+      } else {
+        badge.className = 'inline-flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-semibold border transition-all cursor-pointer bg-amber-50 text-amber-800 border-amber-200 hover:bg-amber-100';
+        dot.className = 'w-2 h-2 rounded-full bg-amber-500';
+        text.textContent = 'Local Mode';
+      }
+    }
+
+    function renderKPIs(stats) {
+      document.getElementById('kpiPresent').textContent = stats.totals.P;
+      document.getElementById('kpiPresentPct').textContent = `${stats.presentPct}%`;
+      document.getElementById('kpiAbsent').textContent = stats.totals.A;
+      document.getElementById('kpiHoliday').textContent = stats.totals.H;
+      document.getElementById('kpiHalfday').textContent = stats.totals.HD;
+
+      document.getElementById('kpiRateLabel').textContent = `${stats.overallRate}%`;
+      document.getElementById('kpiRateBar').style.width = `${stats.overallRate}%`;
+
+      document.getElementById('heroDaysRecorded').textContent = stats.daysRecorded;
+      document.getElementById('heroAttendanceRateText').textContent = `${stats.overallRate}%`;
+      document.getElementById('heroAttendanceRateBar').style.width = `${stats.overallRate}%`;
+    }
+
+    function renderDailyEntry() {
+      const container = document.getElementById('dailyStaffList');
+      const mKey = getMonthKey();
+      const dayRecord = (state.attendance[mKey] && state.attendance[mKey][state.selectedDate]) || {};
+
+      container.innerHTML = STAFF_ROSTER.map(emp => {
+        const entry = dayRecord[emp.id] || { status: '', remarks: '' };
+        const pills = ['P', 'A', 'H', 'HD'].map(code => {
+          const isActive = entry.status === code;
+          const activeClass = isActive
+            ? STATUS_META[code].pillActive
+            : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50';
+          return `
+            <button type="button"
+              onclick="setDailyStatus('${emp.id}', '${code}')"
+              class="px-3 py-2 rounded-xl text-xs font-bold border transition-all cursor-pointer ${activeClass}">
+              ${STATUS_META[code].label} (${code})
+            </button>
+          `;
+        }).join('');
+
+        return `
+          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 p-4 rounded-2xl border border-slate-200/90 bg-white hover:border-pharma-200 transition-colors">
+            <div class="flex items-center gap-3.5 min-w-[210px]">
+              <div class="w-10 h-10 rounded-xl border flex items-center justify-center font-display font-bold text-sm shrink-0 ${emp.color}">
+                ${emp.initials}
+              </div>
+              <div>
+                <div class="font-display font-bold text-sm text-slate-900">${emp.name}</div>
+                <div class="text-xs font-mono font-semibold text-slate-500">${emp.id}</div>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+              ${pills}
+            </div>
+
+            <div class="w-full lg:w-56">
+              <input type="text"
+                value="${(entry.remarks || '').replace(/"/g, '"')}"
+                oninput="setDailyRemarks('${emp.id}', this.value)"
+                placeholder="Optional remarks..."
+                class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50/70 text-xs text-slate-700 focus:bg-white focus:outline-none focus:ring-2 focus:ring-pharma-600" />
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderMonthlyMatrix(stats) {
+      const table = document.getElementById('monthlyMatrixTable');
+      const daysCount = getDaysInMonth();
+      const mKey = getMonthKey();
+      const monthData = state.attendance[mKey] || {};
+
+      let headerCols = `
+        <th class="sticky left-0 z-20 bg-slate-100 px-3 py-3 text-left font-bold text-slate-700 border-b border-r border-slate-200 min-w-[88px]">Emp ID</th>
+        <th class="sticky left-[88px] z-20 bg-slate-100 px-3 py-3 text-left font-bold text-slate-700 border-b border-r border-slate-200 min-w-[125px] sticky-left-shadow">Staff Name</th>
+      `;
+
+      for (let d = 1; d <= daysCount; d++) {
+        const dt = new Date(state.year, state.month, d);
+        const dow = dt.getDay();
+        const isSun = dow === 0;
+        const isSat = dow === 6;
+        const dayShort = dt.toLocaleDateString('en-US', { weekday: 'narrow' });
+        const bgClass = isSun ? 'bg-sky-50 text-sky-700' : (isSat ? 'bg-slate-100/70 text-slate-500' : 'bg-slate-50 text-slate-600');
+        headerCols += `
+          <th class="px-1.5 py-2 text-center border-b border-r border-slate-200 min-w-[38px] ${bgClass}">
+            <div class="font-bold">${d}</div>
+            <div class="text-[10px] font-medium opacity-75">${dayShort}</div>
+          </th>
+        `;
+      }
+
+      headerCols += `
+        <th class="sticky right-[216px] z-20 bg-emerald-50 text-emerald-800 px-2 py-3 text-center font-bold border-b border-l border-slate-200 min-w-[52px] sticky-right-shadow">P</th>
+        <th class="sticky right-[164px] z-20 bg-rose-50 text-rose-800 px-2 py-3 text-center font-bold border-b border-l border-slate-200 min-w-[52px]">A</th>
+        <th class="sticky right-[112px] z-20 bg-sky-50 text-sky-800 px-2 py-3 text-center font-bold border-b border-l border-slate-200 min-w-[52px]">H</th>
+        <th class="sticky right-[60px] z-20 bg-amber-50 text-amber-800 px-2 py-3 text-center font-bold border-b border-l border-slate-200 min-w-[52px]">HD</th>
+        <th class="sticky right-0 z-20 bg-slate-100 text-slate-900 px-2 py-3 text-center font-bold border-b border-l border-slate-200 min-w-[60px]">Eff.</th>
+      `;
+
+      let bodyRows = STAFF_ROSTER.map(emp => {
+        const empStat = stats.perEmployee[emp.id];
+        let cells = `
+          <td class="sticky left-0 z-10 bg-white px-3 py-2.5 font-mono font-semibold text-slate-600 border-b border-r border-slate-200">${emp.id}</td>
+          <td class="sticky left-[88px] z-10 bg-white px-3 py-2.5 font-bold text-slate-900 border-b border-r border-slate-200 sticky-left-shadow">${emp.name}</td>
+        `;
+
+        for (let d = 1; d <= daysCount; d++) {
+          const dateStr = formatDateStr(state.year, state.month, d);
+          const entry = monthData[dateStr] && monthData[dateStr][emp.id];
+          const status = entry ? entry.status : '';
+          const dt = new Date(state.year, state.month, d);
+          const isSun = dt.getDay() === 0;
+
+          const cellStyle = status
+            ? STATUS_META[status].cell
+            : (isSun ? 'bg-sky-50/40 text-slate-300 hover:bg-sky-100/60' : 'bg-white text-slate-300 hover:bg-slate-100');
+
+          cells += `
+            <td class="p-1 text-center border-b border-r border-slate-100">
+              <button type="button"
+                onclick="cycleMatrixCell('${dateStr}', '${emp.id}')"
+                title="${emp.name} — ${dateStr} (Click to change)"
+                class="w-7 h-7 rounded-lg border text-[11px] flex items-center justify-center mx-auto transition-transform active:scale-95 cursor-pointer ${cellStyle}">
+                ${status || '·'}
+              </button>
+            </td>
+          `;
+        }
+
+        cells += `
+          <td class="sticky right-[216px] z-10 bg-emerald-50/60 text-emerald-800 font-bold text-center px-2 py-2.5 border-b border-l border-slate-200 sticky-right-shadow">${empStat.P}</td>
+          <td class="sticky right-[164px] z-10 bg-rose-50/60 text-rose-800 font-bold text-center px-2 py-2.5 border-b border-l border-slate-200">${empStat.A}</td>
+          <td class="sticky right-[112px] z-10 bg-sky-50/60 text-sky-800 font-bold text-center px-2 py-2.5 border-b border-l border-slate-200">${empStat.H}</td>
+          <td class="sticky right-[60px] z-10 bg-amber-50/60 text-amber-800 font-bold text-center px-2 py-2.5 border-b border-l border-slate-200">${empStat.HD}</td>
+          <td class="sticky right-0 z-10 bg-slate-50 text-slate-900 font-extrabold text-center px-2 py-2.5 border-b border-l border-slate-200">${empStat.effective}</td>
+        `;
+
+        return `<tr class="hover:bg-slate-50/50">${cells}</tr>`;
+      }).join('');
+
+      let footerRow = `
+        <tr class="bg-slate-100/90 font-bold text-slate-900">
+          <td colspan="2" class="sticky left-0 z-10 bg-slate-100 px-3 py-3 border-t border-r border-slate-300 sticky-left-shadow">GRAND TOTAL (ALL 6 STAFF)</td>
+          <td colspan="${daysCount}" class="px-3 py-3 text-right text-slate-500 font-medium border-t border-slate-300">Monthly Aggregate Totals →</td>
+          <td class="sticky right-[216px] z-10 bg-emerald-100 text-emerald-900 text-center px-2 py-3 border-t border-l border-slate-300 sticky-right-shadow">${stats.totals.P}</td>
+          <td class="sticky right-[164px] z-10 bg-rose-100 text-rose-900 text-center px-2 py-3 border-t border-l border-slate-300">${stats.totals.A}</td>
+          <td class="sticky right-[112px] z-10 bg-sky-100 text-sky-900 text-center px-2 py-3 border-t border-l border-slate-300">${stats.totals.H}</td>
+          <td class="sticky right-[60px] z-10 bg-amber-100 text-amber-900 text-center px-2 py-3 border-t border-l border-slate-300">${stats.totals.HD}</td>
+          <td class="sticky right-0 z-10 bg-slate-200 text-slate-900 text-center px-2 py-3 border-t border-l border-slate-300">${stats.totals.effective}</td>
+        </tr>
+      `;
+
+      table.innerHTML = `<thead><tr>${headerCols}</tr></thead><tbody>${bodyRows}</tbody><tfoot>${footerRow}</tfoot>`;
+    }
+
+    function renderStaffSummaryTable(stats) {
+      const tbody = document.getElementById('staffSummaryTbody');
+      tbody.innerHTML = STAFF_ROSTER.map(emp => {
+        const s = stats.perEmployee[emp.id];
+        return `
+          <tr class="hover:bg-slate-50/80 transition-colors">
+            <td class="py-3.5 px-5">
+              <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-xl border flex items-center justify-center font-display font-bold text-xs shrink-0 ${emp.color}">
+                  ${emp.initials}
+                </div>
+                <div>
+                  <div class="font-display font-bold text-slate-900">${emp.name}</div>
+                  <div class="text-xs font-mono text-slate-500">${emp.id}</div>
+                </div>
+              </div>
+            </td>
+            <td class="py-3.5 px-4 text-center">
+              <span class="inline-flex items-center justify-center min-w-[32px] px-2.5 py-1 rounded-lg text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">${s.P}</span>
+            </td>
+            <td class="py-3.5 px-4 text-center">
+              <span class="inline-flex items-center justify-center min-w-[32px] px-2.5 py-1 rounded-lg text-xs font-bold bg-rose-50 text-rose-700 border border-rose-200">${s.A}</span>
+            </td>
+            <td class="py-3.5 px-4 text-center">
+              <span class="inline-flex items-center justify-center min-w-[32px] px-2.5 py-1 rounded-lg text-xs font-bold bg-sky-50 text-sky-700 border border-sky-200">${s.H}</span>
+            </td>
+            <td class="py-3.5 px-4 text-center">
+              <span class="inline-flex items-center justify-center min-w-[32px] px-2.5 py-1 rounded-lg text-xs font-bold bg-amber-50 text-amber-700 border border-amber-200">${s.HD}</span>
+            </td>
+            <td class="py-3.5 px-4 text-center font-display font-bold text-slate-800">${s.effective}</td>
+            <td class="py-3.5 px-5">
+              <div class="flex items-center gap-2.5">
+                <div class="flex-1 h-2 rounded-full bg-slate-100 overflow-hidden">
+                  <div class="h-full rounded-full bg-gradient-to-r from-pharma-600 to-emerald-500 transition-all duration-500" style="width: ${s.rate}%"></div>
+                </div>
+                <span class="text-xs font-bold text-slate-700 w-9 text-right">${s.rate}%</span>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function renderActivityLog() {
+      const container = document.getElementById('activityLogList');
+      if (!state.logs || state.logs.length === 0) {
+        container.innerHTML = `<div class="p-6 text-center text-xs text-slate-400">No attendance entries or sync events recorded yet.</div>`;
+        return;
+      }
+
+      container.innerHTML = state.logs.map(log => {
+        const badgeStyle = log.status === 'Synced'
+          ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+          : (log.status === 'Local Only' ? 'bg-amber-50 text-amber-700 border-amber-200' : 'bg-slate-100 text-slate-700 border-slate-200');
+        return `
+          <div class="px-5 sm:px-6 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs hover:bg-slate-50/70">
+            <div class="flex items-center gap-3">
+              <span class="font-mono text-[11px] text-slate-400 shrink-0">${log.timestamp}</span>
+              <div>
+                <span class="font-bold text-slate-800">${log.action}</span>
+                <span class="text-slate-500 ml-1.5">${log.details}</span>
+              </div>
+            </div>
+            <span class="inline-flex items-center self-start sm:self-auto px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${badgeStyle}">
+              ${log.status}
+            </span>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // ==================== INTERACTION HANDLERS ====================
+    function handleMonthYearChange() {
+      state.month = parseInt(document.getElementById('monthSelect').value, 10);
+      state.year = parseInt(document.getElementById('yearSelect').value, 10);
+      const today = getTodayDate();
+      if (state.year === today.getFullYear() && state.month === today.getMonth()) {
+        state.selectedDate = getTodayIsoString();
+      } else {
+        state.selectedDate = formatDateStr(state.year, state.month, 1);
+      }
+      renderAll();
+    }
+
+    function switchTab(tab, scrollIntoView = false) {
+      state.activeTab = tab;
+      const btnDaily = document.getElementById('tabBtnDaily');
+      const btnMonthly = document.getElementById('tabBtnMonthly');
+      const panelDaily = document.getElementById('panelDaily');
+      const panelMonthly = document.getElementById('panelMonthly');
+
+      if (tab === 'daily') {
+        btnDaily.className = 'px-4 py-2.5 text-sm font-bold rounded-t-xl border-b-2 border-pharma-700 text-pharma-800 bg-white transition-all cursor-pointer';
+        btnMonthly.className = 'px-4 py-2.5 text-sm font-semibold rounded-t-xl border-b-2 border-transparent text-slate-500 hover:text-slate-800 hover:bg-white/60 transition-all cursor-pointer';
+        panelDaily.classList.remove('hidden');
+        panelMonthly.classList.add('hidden');
+      } else {
+        btnMonthly.className = 'px-4 py-2.5 text-sm font-bold rounded-t-xl border-b-2 border-pharma-700 text-pharma-800 bg-white transition-all cursor-pointer';
+        btnDaily.className = 'px-4 py-2.5 text-sm font-semibold rounded-t-xl border-b-2 border-transparent text-slate-500 hover:text-slate-800 hover:bg-white/60 transition-all cursor-pointer';
+        panelMonthly.classList.remove('hidden');
+        panelDaily.classList.add('hidden');
+      }
+
+      if (scrollIntoView) {
+        document.getElementById('workspaceSection').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }
+
+    function ensureDayObject(dateStr) {
+      const mKey = dateStr.slice(0, 7);
+      if (!state.attendance[mKey]) state.attendance[mKey] = {};
+      if (!state.attendance[mKey][dateStr]) state.attendance[mKey][dateStr] = {};
+      return state.attendance[mKey][dateStr];
+    }
+
+    function setDailyStatus(empId, status) {
+      const dayObj = ensureDayObject(state.selectedDate);
+      if (!dayObj[empId]) dayObj[empId] = { status: '', remarks: '' };
+      dayObj[empId].status = status;
+      saveState();
+      renderAll();
+    }
+
+    function setDailyRemarks(empId, remarks) {
+      const dayObj = ensureDayObject(state.selectedDate);
+      if (!dayObj[empId]) dayObj[empId] = { status: '', remarks: '' };
+      dayObj[empId].remarks = remarks;
+      saveState();
+    }
+
+    function bulkMarkDaily(status) {
+      const dayObj = ensureDayObject(state.selectedDate);
+      STAFF_ROSTER.forEach(emp => {
+        if (!dayObj[emp.id]) dayObj[emp.id] = { status: '', remarks: '' };
+        dayObj[emp.id].status = status;
+      });
+      saveState();
+      renderAll();
+      showToast(`Marked all 6 staff as ${STATUS_META[status].label} for ${state.selectedDate}`, 'info');
+    }
+
+    function cycleMatrixCell(dateStr, empId) {
+      const dayObj = ensureDayObject(dateStr);
+      const current = (dayObj[empId] && dayObj[empId].status) || '';
+      const nextIdx = (CYCLE_ORDER.indexOf(current) + 1) % CYCLE_ORDER.length;
+      const nextStatus = CYCLE_ORDER[nextIdx];
+      if (!dayObj[empId]) dayObj[empId] = { status: '', remarks: '' };
+      dayObj[empId].status = nextStatus;
+      saveState();
+      renderAll();
+    }
+
+    function markSundaysAsHoliday() {
+      const daysCount = getDaysInMonth();
+      let sunCount = 0;
+      for (let d = 1; d <= daysCount; d++) {
+        const dt = new Date(state.year, state.month, d);
+        if (dt.getDay() === 0) {
+          sunCount++;
+          const dateStr = formatDateStr(state.year, state.month, d);
+          const dayObj = ensureDayObject(dateStr);
+          STAFF_ROSTER.forEach(emp => {
+            dayObj[emp.id] = { status: 'H', remarks: 'Sunday Holiday' };
+          });
+        }
+      }
+      saveState();
+      renderAll();
+      addLog('Sundays Marked Holiday', `${sunCount} Sundays updated for ${getMonthLabel()}`, 'Saved');
+      showToast(`Marked ${sunCount} Sundays as Holiday in ${getMonthLabel()}`, 'success');
+    }
+
+    // ==================== GOOGLE SHEETS TWO-WAY SYNC ====================
+    async function loadFromGoogleSheet(showNotification = true) {
+      if (!state.sheetsUrl || !state.sheetsUrl.startsWith('http')) {
+        if (showNotification) {
+          openSheetsModal();
+          showToast('Please connect your Google Apps Script Web App URL first.', 'warning');
+        }
+        return false;
+      }
+
+      try {
+        const res = await fetch(state.sheetsUrl);
+        const json = await res.json();
+        if (json.status === 'success' && Array.isArray(json.records)) {
+          let importedCount = 0;
+          json.records.forEach(rec => {
+            const code = normalizeStatusCode(rec.status);
+            if (!rec.date || !rec.employeeId || !code) return;
+            const dateStr = String(rec.date).trim();
+            const mKey = dateStr.slice(0, 7);
+            if (!/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) return;
+
+            if (!state.attendance[mKey]) state.attendance[mKey] = {};
+            if (!state.attendance[mKey][dateStr]) state.attendance[mKey][dateStr] = {};
+            state.attendance[mKey][dateStr][rec.employeeId] = {
+              status: code,
+              remarks: rec.remarks || ''
+            };
+            importedCount++;
+          });
+
+          saveState();
+          renderAll();
+          if (showNotification) {
+            addLog('Pulled from Google Sheet', `${importedCount} records synced`, 'Synced');
+            showToast(`Synced ${importedCount} records from Google Sheet!`, 'success');
+          }
+          return true;
+        }
+      } catch (err) {
+        console.error('Failed to pull from Google Sheets:', err);
+        if (showNotification) {
+          showToast('Unable to fetch latest data from Google Sheets. Verify doGet deployment.', 'error');
+        }
+      }
+      return false;
+    }
+
+    async function postToGoogleSheet(payload) {
+      if (!state.sheetsUrl || !state.sheetsUrl.startsWith('http')) {
+        return { sent: false, reason: 'no_url' };
+      }
+      try {
+        await fetch(state.sheetsUrl, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain' },
+          body: JSON.stringify(payload)
+        });
+        return { sent: true };
+      } catch (err) {
+        console.error('Google Sheets POST error:', err);
+        return { sent: false, reason: 'network_error' };
+      }
+    }
+
+    function buildSummaryPayload(stats) {
+      const mLabel = getMonthLabel();
+      return STAFF_ROSTER.map(emp => ({
+        month: mLabel,
+        employeeId: emp.id,
+        employeeName: emp.name,
+        totalPresent: stats.perEmployee[emp.id].P,
+        totalAbsent: stats.perEmployee[emp.id].A,
+        totalHoliday: stats.perEmployee[emp.id].H,
+        totalHalfday: stats.perEmployee[emp.id].HD
+      }));
+    }
+
+    async function saveDailyAttendance() {
+      const mKey = getMonthKey();
+      const dayRecord = (state.attendance[mKey] && state.attendance[mKey][state.selectedDate]) || {};
+      const timestamp = new Date().toISOString();
+
+      const entries = [];
+      STAFF_ROSTER.forEach(emp => {
+        const rec = dayRecord[emp.id];
+        if (rec && rec.status) {
+          entries.push({
+            date: state.selectedDate,
+            employeeId: emp.id,
+            employeeName: emp.name,
+            status: STATUS_META[rec.status].label,
+            remarks: rec.remarks || '',
+            timestamp
+          });
+        }
+      });
+
+      if (entries.length === 0) {
+        showToast('Please select a status for at least one employee before saving.', 'warning');
+        return;
+      }
+
+      saveState();
+      const stats = calculateMonthlyStats();
+      const payload = {
+        type: 'daily_save',
+        entries,
+        summary: buildSummaryPayload(stats)
+      };
+
+      const res = await postToGoogleSheet(payload);
+      if (res.sent) {
+        addLog('Daily Attendance Recorded', `${state.selectedDate} (${entries.length} staff)`, 'Synced');
+        showToast(`Saved ${entries.length} entries for ${state.selectedDate} & synced to Google Sheet!`, 'success');
+      } else if (res.reason === 'no_url') {
+        addLog('Daily Attendance Recorded', `${state.selectedDate} (${entries.length} staff)`, 'Local Only');
+        showToast(`Saved locally for ${state.selectedDate}. Connect Google Sheet to sync across devices.`, 'info');
+      } else {
+        addLog('Sync Attempt Failed', `${state.selectedDate} saved locally`, 'Local Only');
+        showToast('Saved locally, but could not reach Google Sheets URL.', 'error');
+      }
+    }
+
+    async function syncAllToGoogleSheet() {
+      if (!state.sheetsUrl || !state.sheetsUrl.startsWith('http')) {
+        openSheetsModal();
+        showToast('Please paste and save your Google Apps Script Web App URL first.', 'warning');
+        return;
+      }
+
+      const mKey = getMonthKey();
+      const monthData = state.attendance[mKey] || {};
+      const timestamp = new Date().toISOString();
+      const entries = [];
+
+      Object.keys(monthData).sort().forEach(dateStr => {
+        const dayRecord = monthData[dateStr];
+        STAFF_ROSTER.forEach(emp => {
+          const rec = dayRecord[emp.id];
+          if (rec && rec.status) {
+            entries.push({
+              date: dateStr,
+              employeeId: emp.id,
+              employeeName: emp.name,
+              status: STATUS_META[rec.status].label,
+              remarks: rec.remarks || '',
+              timestamp
+            });
+          }
+        });
+      });
+
+      const stats = calculateMonthlyStats();
+      const payload = {
+        type: 'monthly_full_sync',
+        entries,
+        summary: buildSummaryPayload(stats)
+      };
+
+      const res = await postToGoogleSheet(payload);
+      if (res.sent) {
+        addLog('Full Monthly Sync', `${getMonthLabel()} (${entries.length} records)`, 'Synced');
+        showToast(`Synced ${entries.length} entries & monthly totals for ${getMonthLabel()} to Google Sheet!`, 'success');
+        closeSheetsModal();
+      } else {
+        showToast('Network error while syncing to Google Sheets. Check your Web App URL.', 'error');
+      }
+    }
+
+    // ==================== MODALS & CLIPBOARD ====================
+    function openSheetsModal() {
+      document.getElementById('sheetsUrlInput').value = state.sheetsUrl || '';
+      const modal = document.getElementById('sheetsModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeSheetsModal() {
+      const modal = document.getElementById('sheetsModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    async function saveSheetsUrl() {
+      const val = document.getElementById('sheetsUrlInput').value.trim();
+      state.sheetsUrl = val;
+      localStorage.setItem(STORAGE_KEYS.URL, val);
+      updateSyncBadge();
+      if (val) {
+        addLog('Google Sheet Connected', 'Web App URL saved', 'Synced');
+        showToast('Google Sheets Web App URL saved! Fetching latest data...', 'success');
+        await loadFromGoogleSheet(true);
+      } else {
+        addLog('Google Sheet Disconnected', 'Switched to Local Mode', 'Local Only');
+        showToast('Switched to Local Mode.', 'info');
+      }
+    }
+
+    function copyAppsScript() {
+      const textarea = document.createElement('textarea');
+      textarea.value = APPS_SCRIPT_TEMPLATE;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand('copy');
+        showToast('Google Apps Script code copied to clipboard!', 'success');
+      } catch (err) {
+        showToast('Unable to copy automatically. Please select and copy manually.', 'warning');
+      }
+      document.body.removeChild(textarea);
+    }
+
+    function openResetModal() {
+      document.getElementById('resetMonthName').textContent = getMonthLabel();
+      const modal = document.getElementById('resetModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeResetModal() {
+      const modal = document.getElementById('resetModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function confirmResetMonth() {
+      const mKey = getMonthKey();
+      delete state.attendance[mKey];
+      saveState();
+      renderAll();
+      closeResetModal();
+      addLog('Month Data Cleared', `Reset all entries for ${getMonthLabel()}`, 'Saved');
+      showToast(`Cleared all attendance records for ${getMonthLabel()}.`, 'info');
+    }
+
+    // ==================== SAMPLE DATA GENERATOR ====================
+    function loadSampleData(notify = true) {
+      const mKey = getMonthKey();
+      if (!state.attendance[mKey]) state.attendance[mKey] = {};
+
+      const sampleMatrix = [
+        { day: 1, statuses: ['H', 'H', 'H', 'H', 'H', 'H'], remark: 'Sunday Holiday' },
+        { day: 2, statuses: ['P', 'P', 'P', 'P', 'P', 'P'], remark: '' },
+        { day: 3, statuses: ['P', 'P', 'HD', 'P', 'P', 'P'], remark: '' },
+        { day: 4, statuses: ['P', 'A', 'P', 'P', 'P', 'P'], remark: '' },
+        { day: 5, statuses: ['P', 'P', 'P', 'HD', 'P', 'P'], remark: '' },
+        { day: 6, statuses: ['P', 'P', 'P', 'P', 'P', 'A'], remark: '' }
+      ];
+
+      sampleMatrix.forEach(item => {
+        const dateStr = formatDateStr(state.year, state.month, item.day);
+        state.attendance[mKey][dateStr] = {};
+        STAFF_ROSTER.forEach((emp, idx) => {
+          state.attendance[mKey][dateStr][emp.id] = {
+            status: item.statuses[idx],
+            remarks: item.remark
+          };
+        });
+      });
+
+      saveState();
+      if (notify) {
+        renderAll();
+        addLog('Sample Data Loaded', `6 sample days populated for ${getMonthLabel()}`, 'Saved');
+        showToast(`Loaded sample attendance data for ${getMonthLabel()}.`, 'success');
+      }
+    }
+
+    // ==================== CSV EXPORTS ====================
+    function triggerCSVDownload(filename, csvContent) {
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.setAttribute('href', url);
+      link.setAttribute('download', filename);
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+    }
+
+    function exportSummaryCSV() {
+      const stats = calculateMonthlyStats();
+      const mLabel = getMonthLabel();
+      const rows = [
+        ['Month', 'Employee ID', 'Employee Name', 'Total Present', 'Total Absent', 'Total Holiday', 'Total Halfday', 'Effective Days', 'Attendance Rate (%)']
+      ];
+
+      STAFF_ROSTER.forEach(emp => {
+        const s = stats.perEmployee[emp.id];
+        rows.push([mLabel, emp.id, emp.name, s.P, s.A, s.H, s.HD, s.effective, `${s.rate}%`]);
+      });
+
+      rows.push([
+        mLabel, 'TOTAL', 'ALL STAFF',
+        stats.totals.P, stats.totals.A, stats.totals.H, stats.totals.HD,
+        stats.totals.effective, `${stats.overallRate}%`
+      ]);
+
+      const csv = rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+      triggerCSVDownload(`Emmchak_Formulations_Summary_${getMonthKey()}.csv`, csv);
+      addLog('CSV Exported', `Monthly Summary for ${mLabel}`, 'Saved');
+      showToast('Downloaded Monthly Summary CSV!', 'success');
+    }
+
+    function exportDailyEntriesCSV() {
+      const mKey = getMonthKey();
+      const monthData = state.attendance[mKey] || {};
+      const rows = [['Date', 'Employee ID', 'Employee Name', 'Status', 'Remarks']];
+
+      Object.keys(monthData).sort().forEach(dateStr => {
+        STAFF_ROSTER.forEach(emp => {
+          const rec = monthData[dateStr][emp.id];
+          if (rec && rec.status) {
+            rows.push([dateStr, emp.id, emp.name, STATUS_META[rec.status].label, rec.remarks || '']);
+          }
+        });
+      });
+
+      const csv = rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+      triggerCSVDownload(`Emmchak_Formulations_Daily_Entries_${mKey}.csv`, csv);
+      addLog('CSV Exported', `Daily Entries for ${getMonthLabel()}`, 'Saved');
+      showToast('Downloaded Daily Entries CSV!', 'success');
+    }
+
+    // Boot Application
+    window.addEventListener('DOMContentLoaded', initApp);
+  </script>
+</body>
+</html>
+```[cite: 1]
