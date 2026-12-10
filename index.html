@@ -70,7 +70,7 @@ let STAFF=[
  {id:"EMP2605",name:"PAVITHRA",mobile:""},
  {id:"EMP2606",name:"PRAVEEN",mobile:""}
 ];
-const API_URL="https://script.google.com/macros/s/AKfycbzqjTN5lULvzeBEdj9wSgqV-tLDOi1WpQcwXfjurFYH9e9FMIHTUfH3HG87SszKbbyc/exec"; // Paste your deployed Google Apps Script Web App URL here.
+const API_URL="https://script.google.com/macros/s/AKfycbzUqbWh_3AwHPbFbm8sYL9W90u5XFm1OAmEfTZ4Z9yJpOgK2X-25vHNn4ZMzpH5Aqcw/exec"; // Paste your deployed Google Apps Script Web App URL here.
 try{const localStaff=JSON.parse(localStorage.getItem("attendanceStaffList")||"null");if(Array.isArray(localStaff)&&localStaff.length)STAFF=localStaff;}catch(e){}
 let attendance={},saved={},selected=0;
 const today=()=>new Date().toLocaleDateString("en-CA");
